@@ -686,6 +686,120 @@
         box-shadow: none;
       }
     }
+
+    /* === 舒適度優化 (v6) === */
+    body {
+      background: #f1f5f9;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .web-header-inner {
+      padding: 14px 32px;
+    }
+    .web-main {
+      max-width: 1180px;
+      padding: 36px 24px 72px;
+      gap: 40px;
+    }
+    .section-16x9 {
+      aspect-ratio: auto !important;
+      min-height: 520px;
+      padding: clamp(32px, 4vw, 56px) clamp(32px, 4.5vw, 64px);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      justify-content: flex-start;
+      gap: 20px;
+    }
+    .section-title {
+      margin-bottom: 18px;
+      letter-spacing: -0.01em;
+    }
+    .hero-grid--clean {
+      gap: 36px;
+      padding: 12px 0;
+    }
+    .hero-kpi-panel {
+      gap: 16px;
+    }
+    .hero-kpi-item {
+      padding: 20px 24px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .cards-3 {
+      gap: 20px;
+    }
+    .card {
+      padding: 22px 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .chart-box {
+      padding: 22px 26px;
+      border: 1px solid var(--border);
+      min-height: 310px;
+    }
+    .chart-canvas-wrap {
+      min-height: 250px;
+    }
+    .bullet-list {
+      gap: 16px;
+    }
+    .bullet-list li {
+      font-size: clamp(15px, 1.35vw, 18px);
+      line-height: 1.75;
+    }
+    .vs-table th,
+    .vs-table td {
+      padding: 13px 16px;
+      line-height: 1.6;
+    }
+    .vs-synthesis {
+      padding: 16px 22px;
+      line-height: 1.65;
+    }
+    .forecast-grid {
+      gap: 36px;
+      padding: 8px 0;
+    }
+    .gap-panel {
+      padding: 28px 32px;
+      border: 1px solid var(--border);
+      gap: 16px;
+    }
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .step-arrow {
+      display: none;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--teal);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-card p {
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .sources-box {
+      max-width: 1180px;
+      padding: 18px 24px 56px;
+      line-height: 1.75;
+    }
+    @media (max-width: 960px) {
+      .steps-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1078,7 +1192,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 26, bottom: 18, right: 20 } },
+          layout: { padding: { top: 32, bottom: 20, right: 28, left: 8 } },
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: {
@@ -1144,7 +1258,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 32, bottom: 8 } },
+          layout: { padding: { top: 38, bottom: 12, right: 16, left: 8 } },
           plugins: { legend: { display: false } },
           scales: {
             y: {
