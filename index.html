@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台灣失業率分析與歐肯法則預測模型修正 — 16:9 網頁版（合併版）</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #eef2f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --dark: #0f172a;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #f59e0b;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text);
+      font-family: 'Noto Sans TC', sans-serif;
+      line-height: 1.5;
+    }
+
+    /* 網頁頂部導覽列 */
+    .web-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .web-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--amber);
+    }
+
+    .group-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      font-size: clamp(12px, 1.15vw, 14px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    /* 網頁主容器：每個區塊維持 16:9 比例 */
+    .web-main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .section-16x9 {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.09);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: clamp(24px, 4vw, 56px) clamp(28px, 5.5vw, 72px);
+      background: var(--surface-soft);
+      scroll-margin-top: 84px;
+    }
+
+    .section-16x9.dark {
+      background: var(--dark);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.08);
+      justify-content: center;
+    }
+
+    .section-16x9.light {
+      background: var(--surface);
+    }
+
+    .eyebrow {
+      font-size: clamp(12px, 1.1vw, 14px);
+      font-weight: 700;
+      color: var(--teal);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: clamp(22px, 2.8vw, 36px);
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.2;
+      margin-bottom: clamp(14px, 2.2vw, 28px);
+    }
+
+    /* 封面 */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+      height: 100%;
+    }
+
+    .hero-kicker {
+      font-size: clamp(12px, 1.2vw, 15px);
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: 0.12em;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 4.4vw, 56px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .hero-sub {
+      font-size: clamp(14px, 1.6vw, 20px);
+      color: #cbd5e1;
+      margin-bottom: 28px;
+      max-width: 560px;
+    }
+
+    .hero-bar {
+      width: 64px;
+      height: 4px;
+      background: var(--amber);
+    }
+
+    .hero-media {
+      height: 100%;
+      max-height: 430px;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 01 AI 看法 */
+    .ai-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(14px, 2.2vw, 28px);
+      min-height: 0;
+    }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(14px, 2vw, 28px);
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: clamp(16px, 2.2vw, 28px);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .card i {
+      font-size: clamp(18px, 2vw, 26px);
+      color: var(--teal);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .card.warn i {
+      color: var(--amber);
+    }
+
+    .card h3 {
+      font-size: clamp(16px, 1.7vw, 22px);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: clamp(13px, 1.4vw, 18px);
+      color: var(--muted);
+    }
+
+    .chart-box {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: clamp(14px, 2vw, 24px) clamp(18px, 2.5vw, 32px);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 150px;
+      width: 100%;
+    }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(20px, 4vw, 48px);
+      flex: 1;
+      padding-top: 10px;
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .bar-val {
+      font-size: clamp(13px, 1.4vw, 18px);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .bar-fill {
+      width: 100%;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .bar-label {
+      font-size: clamp(12px, 1.2vw, 15px);
+      color: var(--muted);
+    }
+
+    /* 02 自己的看法 */
+    .split-2 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: clamp(20px, 3.8vw, 48px);
+      align-items: center;
+      min-height: 0;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.8vw, 22px);
+    }
+
+    .bullet-list li {
+      font-size: clamp(14px, 1.6vw, 20px);
+      color: #1e293b;
+    }
+
+    .bullet-list strong.teal { color: var(--teal); }
+    .bullet-list strong.amber { color: var(--amber); }
+
+    .split-media {
+      height: 100%;
+      max-height: 410px;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .split-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 03 落差與預測 */
+    .forecast-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: clamp(20px, 3.8vw, 48px);
+      align-items: center;
+      min-height: 0;
+    }
+
+    .big-num {
+      font-size: clamp(54px, 8.2vw, 108px);
+      font-weight: 900;
+      color: var(--teal);
+      line-height: 1;
+    }
+
+    .gap-panel {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: clamp(18px, 2.8vw, 36px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gap-panel .panel-title {
+      font-size: clamp(15px, 1.6vw, 20px);
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    /* 04 方法論 */
+    .steps-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: clamp(8px, 1.4vw, 18px);
+      align-items: center;
+    }
+
+    .step-card {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: clamp(14px, 2vw, 28px);
+    }
+
+    .step-card.highlight {
+      background: var(--teal-soft);
+    }
+
+    .step-num {
+      font-size: clamp(12px, 1.1vw, 14px);
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    .step-card.highlight .step-num {
+      color: var(--amber);
+    }
+
+    .step-card h3 {
+      font-size: clamp(15px, 1.6vw, 21px);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .step-card p {
+      font-size: clamp(13px, 1.35vw, 18px);
+      color: var(--muted);
+    }
+
+    .step-arrow {
+      color: #94a3b8;
+      font-size: clamp(14px, 1.6vw, 22px);
+    }
+
+    /* 05 數據佐證 */
+    .metrics-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(20px, 3.4vw, 44px);
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(14px, 2vw, 24px);
+    }
+
+    .metric-val {
+      font-size: clamp(28px, 4vw, 52px);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--dark);
+    }
+
+    .metric-val.teal { color: var(--teal); }
+    .metric-val.amber { color: var(--amber); }
+
+    .metric-label {
+      font-size: clamp(13px, 1.35vw, 18px);
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .conclusion-banner {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: clamp(16px, 2.2vw, 28px) clamp(20px, 2.8vw, 36px);
+      font-size: clamp(15px, 1.6vw, 20px);
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    /* 來源附註 */
+    .sources-box {
+      max-width: 1280px;
+      margin: 0 auto 48px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .sources-box a {
+      color: var(--teal);
+      text-decoration: none;
+    }
+
+    /* [AI v.s. 自己的看法] 對比區塊 */
+    .vs-table-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(10px, 1.4vw, 18px);
+      min-height: 0;
+    }
+
+    .vs-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--surface);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      font-size: clamp(12px, 1.15vw, 15px);
+    }
+
+    .vs-table th,
+    .vs-table td {
+      padding: clamp(8px, 1.1vw, 13px) clamp(10px, 1.4vw, 18px);
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .vs-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .vs-table thead th {
+      background: var(--dark);
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .vs-table thead th.ai-col {
+      background: #115e59;
+    }
+
+    .vs-table thead th.self-col {
+      background: #b45309;
+    }
+
+    .vs-dim {
+      font-weight: 700;
+      color: var(--dark);
+      white-space: nowrap;
+      background: var(--surface-soft);
+    }
+
+    .vs-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .vs-tag.same {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
+    .vs-tag.diff {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .vs-synthesis {
+      background: var(--teal-soft);
+      border-left: 4px solid var(--teal);
+      border-radius: 10px;
+      padding: clamp(10px, 1.3vw, 16px) clamp(14px, 1.8vw, 22px);
+      font-size: clamp(12.5px, 1.25vw, 16px);
+      color: var(--dark);
+    }
+
+    @media (max-width: 900px) {
+      .section-16x9 {
+        aspect-ratio: auto;
+        min-height: 420px;
+      }
+      .hero-grid,
+      .split-2,
+      .forecast-grid {
+        grid-template-columns: 1fr;
+      }
+      .cards-3,
+      .metrics-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .steps-row {
+        grid-template-columns: 1fr;
+      }
+      .step-arrow {
+        display: none;
+      }
+      .vs-table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="web-header">
+    <div class="web-header-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>第18組 · 台灣失業率分析與歐肯法則預測模型修正 · 16:9 網頁版</span>
+      </div>
+      <nav class="nav-links" aria-label="章節導覽">
+        <a href="#sec-cover">封面</a>
+        <a href="#sec-ai">01 當期指標與AI看法</a>
+        <a href="#sec-self">02 自己的看法</a>
+        <a href="#sec-vs">AI v.s. 我們</a>
+        <a href="#sec-gap">03 落差與預測</a>
+        <a href="#sec-method">04 預測方式</a>
+        <a href="#sec-evidence">05 修正結果與對照</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="web-main">
+
+    <!-- 封面 -->
+    <section class="section-16x9 dark" id="sec-cover">
+      <div class="hero-grid">
+        <div>
+          <div class="group-badge" aria-label="第18組">
+            <i class="fa-solid fa-users"></i>
+            <span>第18組 · 413570234章筱葶、413570119張鈺屏、413570952賴品潔、412540097劉家碩</span>
+          </div>
+          <p class="hero-kicker">期末報告｜台灣總體經濟指標（11月數據更新合併版）</p>
+          <h1 class="hero-title">台灣失業率分析與歐肯法則預測模型修正</h1>
+          <p class="hero-sub">115年11月最新失業率（3.31%）、2026年7–11月走勢、檢驗原預測落點並更新 115Q4 情境區間（資料截止：115年11月｜2026年12月22日）</p>
+          <div class="hero-bar"></div>
+        </div>
+        <div class="hero-media">
+          <img src="https://www.businessdestinations.com/wp-content/uploads/2017/08/E042_rt.jpg" alt="台北金融區天際線">
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 當期即時資訊與 AI 看法 -->
+    <section class="section-16x9" id="sec-ai">
+      <p class="eyebrow">01 / 當期即時資訊與 AI 視角</p>
+      <h2 class="section-title">115年11月失業率降至 3.31%，AI 看法聚焦總量與結構韌性</h2>
+      <div class="ai-body">
+        <div class="cards-3">
+          <div class="card">
+            <i class="fa-solid fa-arrow-trend-down"></i>
+            <h3>11月失業率 3.31%</h3>
+            <p>較10月(3.35%)降0.04 pp，10–11月均值3.33%低於原中值3.37%。</p>
+          </div>
+          <div class="card">
+            <i class="fa-solid fa-scale-balanced"></i>
+            <h3>強勁景氣與服務業撐盤</h3>
+            <p>實質GDP年增率維持13.31%–15.44%高檔，畢業季後(7月3.41%)逐月回落。</p>
+          </div>
+          <div class="card warn">
+            <i class="fa-solid fa-user-clock"></i>
+            <h3>勞參率與廣義緩衝</h3>
+            <p>10月勞參率59.63%、LU4為5.30%，青年(15–24歲)錯配待解。</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <p style="font-size:clamp(14px,1.4vw,18px);font-weight:700;color:#0f172a;margin-bottom:6px;">
+            7–12月（預估）總失業率（未季調）與青年（15–24歲）走勢（%；含115/11最新公布值3.31%）
+          </p>
+          <div class="chart-canvas-wrap">
+            <canvas id="trendChart7to11" aria-label="7至12月預估失業率與青年失業率圖表"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 自己的看法 -->
+    <section class="section-16x9 light" id="sec-self">
+      <p class="eyebrow">02 / 我們自己的看法（實證與分析師觀點）</p>
+      <h2 class="section-title">低失業不等於高景氣：隱藏空間與抗震緩衝墊</h2>
+      <div class="split-2">
+        <ul class="bullet-list">
+          <li><strong class="teal">下修空間仍在：</strong>11月降至3.31%，顯示在十年區間（3.27%–4.80%）內仍具微幅下行彈性，非完全卡死在3.35%。</li>
+          <li><strong class="amber">隱藏空間不可忽略（LU4 5.26%）：</strong>11月LU4較10月(5.30%)微降0.04 pp，但仍較同月失業率3.31%高出1.95 pp，工時不足與潛在勞動力調整空間仍在。</li>
+          <li><strong class="teal">抗震緩衝墊強、波動小：</strong>105–115年失業率介於3.27%–4.80%（110年6月疫情高點），災後迅速回穩，適合確認穩定度而非單看景氣熱度。</li>
+          <li><strong class="teal">少子化紅利與薪資品質：</strong>畢業季遞延消化與勞參率變化影響分母，政策重心應轉向薪資工時、跨領域轉職培訓與產學銜接。</li>
+        </ul>
+        <div class="split-media">
+          <img src="https://media.istockphoto.com/id/2190572397/photo/modern-collaborative-office-space-with-diverse-professionals-working-in-a-co-working.jpg?s=612x612&w=0&k=20&c=4f-l9COQYl2784Hy7S1ExSwOhmmFvQqaajvFWzvt9uM=" alt="現代辦公室團隊協作">
+        </div>
+      </div>
+    </section>
+
+    <!-- [AI v.s. 自己的看法] 對比區塊 -->
+    <section class="section-16x9" id="sec-vs">
+      <p class="eyebrow">觀點交叉檢核</p>
+      <h2 class="section-title">[AI v.s. 我們的看法] 核心異同與互補對照</h2>
+      <div class="vs-table-wrap">
+        <table class="vs-table" aria-label="AI看法與自己看法的結構化對比">
+          <thead>
+            <tr>
+              <th style="width:15%;">比較維度</th>
+              <th class="ai-col" style="width:28%;">AI 看法（總體數據與量化結構）</th>
+              <th class="self-col" style="width:31%;">我們的看法（實證現象與品質）</th>
+              <th style="width:26%;">異同與互補性</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="vs-dim">景氣與總量</td>
+              <td>實質GDP維持13.31%–15.44%高檔，總量下降代表勞動市場具吸納能力。</td>
+              <td>十年區間3.27%–4.80%波動小，低失業率反映抗震穩定度，需區分「有工作」與「好工作」。</td>
+              <td><span class="vs-tag diff">互補修正</span> 量化底線＋質化檢核。</td>
+            </tr>
+            <tr>
+              <td class="vs-dim">關注焦點</td>
+              <td>11月3.31%、畢業季後(7月3.41%)回落0.10 pp、服務業與15–24歲青年率。</td>
+              <td>11月LU4 5.26%（高出失業率1.95 pp）、遞延媒合速度、初任薪資與工時。</td>
+              <td><span class="vs-tag same">高度共識</span> 皆鎖定青年與未充分利用指標。</td>
+            </tr>
+            <tr>
+              <td class="vs-dim">風險評估</td>
+              <td>10月LU4 5.30%隱含緩衝空間，聚焦青年錯配與製造業微縮。</td>
+              <td>警惕「假性韌性」：工時不足、潛在勞動力與少子化分母效應掩蓋部分摩擦。</td>
+              <td><span class="vs-tag diff">視角補強</span> 避免過度樂觀解讀總量。</td>
+            </tr>
+            <tr>
+              <td class="vs-dim">政策解讀</td>
+              <td>強調產業用工配置與短期旺季人力媒合效率。</td>
+              <td>主張跨領域轉職培訓、產學銜接與薪資透明度優先。</td>
+              <td><span class="vs-tag same">分工互補</span> 短期穩量＋中長期提質。</td>
+            </tr>
+            <tr>
+              <td class="vs-dim">預測訊號</td>
+              <td>12月節慶備貨推升用工，支持微幅下行或持平。</td>
+              <td>11月已降至3.31%仍具下行彈性，115Q4情境收斂至3.31%–3.34%。</td>
+              <td><span class="vs-tag same">方向一致</span> 中值下修至約3.32%。</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="vs-synthesis">
+          <strong>綜合結論：</strong>AI 擅長從多期數列與 GDP 高檔抓出「畢業季後的均值回歸」，分析師視角則補齊「LU4 廣義未充分利用、分母效應與薪資品質盲點」；合併後 115Q4 預測中值由原 3.37% 下修至約 3.32%。
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 落差與預測 -->
+    <section class="section-16x9" id="sec-gap">
+      <p class="eyebrow">03 / 預期落差分析與預測</p>
+      <h2 class="section-title">當期公布值（3.31%）vs. 參考基準與 115Q4 預測</h2>
+      <div class="forecast-grid">
+        <div>
+          <p style="font-size:15px;font-weight:700;color:#64748b;margin-bottom:8px;">修正後 115Q4 季均預測值</p>
+          <p class="big-num">3.32%</p>
+          <p style="font-size:clamp(15px,1.5vw,20px);color:#334155;margin-top:14px;">情境區間：3.31% ~ 3.34%（較原中值 3.37% 下修約 0.05 pp）</p>
+        </div>
+        <div class="gap-panel">
+          <p class="panel-title">公布值 3.31% 與參考基準落差解析</p>
+          <ul class="bullet-list" style="gap:10px;">
+            <li style="font-size:clamp(14px,1.35vw,18px);"><strong class="teal">基準對照：</strong>9月基準3.36%、10月基準3.35%、11月實際公布3.31%，落差 -0.04 pp 優於基準。</li>
+            <li style="font-size:clamp(14px,1.35vw,18px);"><strong class="teal">成因① 畢業季季節性回落：</strong>7–8月應屆畢業生持續被市場吸納，失業人數回落。</li>
+            <li style="font-size:clamp(14px,1.35vw,18px);"><strong class="teal">成因② 勞動囤積現象：</strong>企業面對景氣波動傾向保留人力，緩衝失業率升幅。</li>
+            <li style="font-size:clamp(14px,1.35vw,18px);"><strong class="amber">成因③&④ 地板效應與勞參率墊高：</strong>地板效應限制降幅，勞參率同步墊高(59.63%)。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 預測方式（滾動修正邏輯 + 歐肯法則） -->
+    <section class="section-16x9 light" id="sec-method">
+      <p class="eyebrow">04 / 預測方法與滾動修正邏輯</p>
+      <h2 class="section-title">歐肯法則迴歸（輔助檢驗）＋ 滾動修正四步驟</h2>
+      <div class="steps-row">
+        <div class="step-card">
+          <p class="step-num">STEP 01｜實證檢驗(A)</p>
+          <h3>歐肯法則 OLS 迴歸</h3>
+          <p>105Q4–115Q3（40季）均成長4.95%、斜率+0.0030、R²=0.0054；代入115Q4官方GDP預測10.42%，推估3.4064%≈3.41%（僅作輔助）。</p>
+        </div>
+        <div class="step-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        <div class="step-card">
+          <p class="step-num">STEP 02｜原預測檢討</p>
+          <h3>10月前基準落後</h3>
+          <p>原採8–10月移動平均3.37%，區間3.30%–3.40%。11月公布3.31%已明顯低於3.37%，反映落後。</p>
+        </div>
+        <div class="step-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        <div class="step-card">
+          <p class="step-num">STEP 03｜重算錨點</p>
+          <h3>納入11月最新數據</h3>
+          <p>10–11月已實現均值=(3.35%+3.31%)/2=<strong>3.33%</strong>；9–11月近3月均值=(3.36%+3.35%+3.31%)/3=<strong>3.34%</strong>。</p>
+        </div>
+        <div class="step-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        <div class="step-card">
+          <p class="step-num">STEP 04｜三情境區間</p>
+          <h3>115Q4 季均預估</h3>
+          <p>僅剩12月變數：偏低(3.28%)→季均3.31%、持平(3.31%)→季均<strong>3.32%</strong>、微升(3.35%)→季均3.34%。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 數據佐證與修正前後對照 -->
+    <section class="section-16x9" id="sec-evidence">
+      <p class="eyebrow">05 / 預測結果與修正前後對照</p>
+      <h2 class="section-title">11月數據公布後：115Q4 台灣失業率修正前後對照</h2>
+      <div class="ai-body">
+        <div class="cards-3">
+          <div class="card">
+            <i class="fa-solid fa-square-root-variable"></i>
+            <h3>純歐肯推估 3.41%</h3>
+            <p>因 R²=0.0054 解釋力極低且斜率微正，與11月3.31%背離，維持輔助定位。</p>
+          </div>
+          <div class="card">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+            <h3>已實現均值 3.33%</h3>
+            <p>10–11月均值3.33%（近3月3.34%），顯著低於原8–10月基準3.37%。</p>
+          </div>
+          <div class="card warn">
+            <i class="fa-solid fa-bullseye"></i>
+            <h3>修正後約 3.32%</h3>
+            <p>假設12月落於3.28%–3.35%，季均收斂於3.31%–3.34%（中值約3.32%）。</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <p style="font-size:clamp(14px,1.4vw,18px);font-weight:700;color:#0f172a;margin-bottom:6px;">
+            115Q4 台灣失業率修正前後對照圖（%；資料來源：行政院主計總處 105Q4–115Q3 + 115年11月最新公布值）
+          </p>
+          <div class="chart-canvas-wrap">
+            <canvas id="comparisonBarChart" aria-label="115Q4台灣失業率修正前後對照長條圖"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // 圖表 1：7-12月總失業率與青年失業率折線圖
+    (function initUnemploymentChart() {
+      const canvas = document.getElementById('trendChart7to11');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const pointValueLabelsPlugin = {
+        id: 'pointValueLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          ctx.save();
+          ctx.font = '700 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const forecastIndex = chart.data.labels.length - 1;
+
+          chart.data.datasets.forEach((dataset, datasetIndex) => {
+            const meta = chart.getDatasetMeta(datasetIndex);
+            if (!meta || meta.hidden) return;
+
+            const isYouth = dataset.yAxisID === 'y1';
+            const baseColor = isYouth ? '#b45309' : '#0f766e';
+
+            meta.data.forEach((point, i) => {
+              const raw = dataset.data[i];
+              if (raw === null || raw === undefined) return;
+
+              const isForecast = i === forecastIndex;
+              const formatted = isYouth ? `${Number(raw).toFixed(1)}%` : `${Number(raw).toFixed(2)}%`;
+              const label = isForecast ? `${formatted} (預)` : formatted;
+              const offsetY = isYouth ? 17 : -16;
+              const x = point.x;
+              const y = point.y + offsetY;
+
+              const textWidth = ctx.measureText(label).width;
+              const padX = 6;
+              const boxW = textWidth + padX * 2;
+              const boxH = 19;
+
+              ctx.fillStyle = isForecast ? 'rgba(255, 251, 235, 0.96)' : 'rgba(255, 255, 255, 0.92)';
+              ctx.beginPath();
+              ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 4);
+              ctx.fill();
+
+              if (isForecast) {
+                ctx.save();
+                ctx.setLineDash([3, 2]);
+                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = '#d97706';
+                ctx.stroke();
+                ctx.restore();
+              }
+
+              ctx.fillStyle = isForecast ? '#92400e' : baseColor;
+              ctx.fillText(label, x, y + 0.5);
+            });
+          });
+
+          ctx.restore();
+        }
+      };
+
+      const totalActual = [3.41, 3.40, 3.36, 3.35, 3.31];
+      const totalForecast = [null, null, null, null, 3.31, 3.31];
+      const youthActual = [12.15, 12.48, 11.82, 11.54, 11.28];
+      const youthForecast = [null, null, null, null, 11.28, 11.4];
+
+      new Chart(canvas, {
+        type: 'line',
+        plugins: [pointValueLabelsPlugin],
+        data: {
+          labels: ['7月（畢業季）', '8月（高峰）', '9月', '10月', '11月（最新）', '12月（預估）'],
+          datasets: [
+            {
+              label: '總失業率（實際%）',
+              data: [...totalActual, null],
+              borderColor: '#0f766e',
+              backgroundColor: 'rgba(15, 118, 110, 0.14)',
+              borderWidth: 3,
+              pointRadius: 4,
+              pointBackgroundColor: '#0f766e',
+              tension: 0.3,
+              fill: true,
+              yAxisID: 'y'
+            },
+            {
+              label: '總失業率（12月預估%）',
+              data: totalForecast,
+              borderColor: '#0f766e',
+              backgroundColor: '#ffffff',
+              borderWidth: 2.5,
+              borderDash: [6, 5],
+              pointRadius: [0, 0, 0, 0, 0, 6],
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: '#d97706',
+              pointBorderWidth: 2.5,
+              tension: 0,
+              fill: false,
+              yAxisID: 'y'
+            },
+            {
+              label: '15–24歲青年失業率（實際%）',
+              data: [...youthActual, null],
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.08)',
+              borderWidth: 2.5,
+              borderDash: [5, 5],
+              pointRadius: 3.5,
+              pointBackgroundColor: '#f59e0b',
+              tension: 0.3,
+              yAxisID: 'y1'
+            },
+            {
+              label: '15–24歲青年失業率（12月預估%）',
+              data: youthForecast,
+              borderColor: '#d97706',
+              backgroundColor: '#fffbeb',
+              borderWidth: 2.5,
+              borderDash: [3, 4],
+              pointRadius: [0, 0, 0, 0, 0, 6],
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#fffbeb',
+              pointBorderColor: '#b45309',
+              pointBorderWidth: 2.5,
+              tension: 0,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 24, bottom: 24, right: 12 } },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                boxWidth: 14,
+                font: { size: 11.5 },
+                filter: (item) => !item.text.includes('12月預估') || item.datasetIndex === 1
+              }
+            }
+          },
+          scales: {
+            y: {
+              type: 'linear',
+              position: 'left',
+              min: 3.25,
+              max: 3.50,
+              ticks: { callback: (v) => v.toFixed(2) + '%' }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              min: 10.5,
+              max: 13.2,
+              ticks: { callback: (v) => v.toFixed(1) + '%' }
+            }
+          }
+        }
+      });
+    })();
+
+    // 圖表 2：115Q4 修正前後對照長條圖
+    (function initComparisonChart() {
+      const canvas = document.getElementById('comparisonBarChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const barLabelsPlugin = {
+        id: 'barLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          ctx.save();
+          ctx.font = '700 13px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          const meta = chart.getDatasetMeta(0);
+          const customLabels = ['3.41% (3.4064%)', '3.37%', '3.34%', '3.33%', '約 3.32% (3.31–3.34%)'];
+          meta.data.forEach((bar, i) => {
+            ctx.fillStyle = i === 4 ? '#1d4ed8' : '#0f172a';
+            ctx.fillText(customLabels[i], bar.x, bar.y - 8);
+          });
+          ctx.restore();
+        }
+      };
+
+      new Chart(canvas, {
+        type: 'bar',
+        plugins: [barLabelsPlugin],
+        data: {
+          labels: [
+            ['實證檢驗(A)', '純歐肯推估'],
+            ['原預測中值', '(10月前)'],
+            ['短期檢核', '9–11月均'],
+            ['最新檢核', '10–11月均'],
+            ['修正後', '115Q4預估']
+          ],
+          datasets: [{
+            label: '失業率 (%)',
+            data: [3.41, 3.37, 3.34, 3.33, 3.32],
+            backgroundColor: ['#94a3b8', '#f59e0b', '#64748b', '#0f766e', '#2563eb'],
+            borderRadius: 8,
+            barPercentage: 0.52
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 32, bottom: 8 } },
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              min: 3.25,
+              max: 3.45,
+              ticks: { callback: (v) => v.toFixed(2) + '%' }
+            }
+          }
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>
